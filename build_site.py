@@ -215,10 +215,10 @@ THEME_BOOT_JS = ("(function(){var t=null;try{t=localStorage.getItem('theme');}ca
 
 THEME_TOKENS_LIGHT = """
     --bg: #EEF2F7; --card: #FFFFFF; --ink: #0B1F3A; --muted: #4F5F74; --line: #D8E1EC;
-    --accent: #0353A4; --on-accent: #FFFFFF; --logo-accent: #0A66FF; --logo-on-accent: #FFFFFF; color-scheme: light;"""
+    --accent: #0353A4; --on-accent: #FFFFFF; --logo-accent: #0353A4; --logo-on-accent: #FFFFFF; color-scheme: light;"""
 THEME_TOKENS_DARK = """
     --bg: #0A0A0A; --card: #171717; --ink: #F2F0E8; --muted: #A3A08F; --line: #2C2A24;
-    --accent: #F5C518; --on-accent: #14110A; --logo-accent: #FFD600; --logo-on-accent: #14110A; color-scheme: dark;"""
+    --accent: #F5C518; --on-accent: #14110A; --logo-accent: #F5C518; --logo-on-accent: #14110A; color-scheme: dark;"""
 
 BASE_CSS = """
   :root {""" + THEME_TOKENS_LIGHT + """
