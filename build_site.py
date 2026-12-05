@@ -44,7 +44,8 @@ SITE_NAME = "Wednesday Wire"
 # Leave blank to skip analytics entirely — nothing breaks either way.
 GOATCOUNTER_CODE = "allwednesday"
 
-KOFI_URL = "https://ko-fi.com/allwednesday"
+# Ko-fi page ID link: keeps working if the page handle is renamed.
+KOFI_URL = "https://ko-fi.com/X0R123O2BK"
 
 # Below this many stories something has gone badly wrong upstream, so we
 # refuse to build rather than deploy a near-empty site.
@@ -214,10 +215,10 @@ THEME_BOOT_JS = ("(function(){var t=null;try{t=localStorage.getItem('theme');}ca
 
 THEME_TOKENS_LIGHT = """
     --bg: #EEF2F7; --card: #FFFFFF; --ink: #0B1F3A; --muted: #4F5F74; --line: #D8E1EC;
-    --accent: #0353A4; --on-accent: #FFFFFF; --logo-accent: #0A66FF; color-scheme: light;"""
+    --accent: #0353A4; --on-accent: #FFFFFF; --logo-accent: #0353A4; --logo-on-accent: #FFFFFF; color-scheme: light;"""
 THEME_TOKENS_DARK = """
     --bg: #0A0A0A; --card: #171717; --ink: #F2F0E8; --muted: #A3A08F; --line: #2C2A24;
-    --accent: #F5C518; --on-accent: #14110A; --logo-accent: #FFD600; color-scheme: dark;"""
+    --accent: #F5C518; --on-accent: #14110A; --logo-accent: #F5C518; --logo-on-accent: #14110A; color-scheme: dark;"""
 
 BASE_CSS = """
   :root {""" + THEME_TOKENS_LIGHT + """
@@ -261,7 +262,12 @@ PAGE_CSS = BASE_CSS + """
   #search { width: 100%; height: 44px; padding: 0 14px; font: 16px var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; }
   #search::placeholder { color: var(--muted); }
 
-  .officialbar { max-width: 720px; margin: 0 auto; padding: 4px 16px 0; display: flex; flex-wrap: wrap; column-gap: 4px; font-family: var(--brand); font-size: 13.5px; font-weight: 600; }
+  .linksrow { max-width: 720px; margin: 0 auto; padding: 4px 16px 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+  .officialbar { display: flex; flex-wrap: wrap; column-gap: 4px; font-family: var(--brand); font-size: 13.5px; font-weight: 600; }
+  .kofi { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: 999px; background: var(--logo-accent); color: var(--logo-on-accent); font-family: var(--brand); font-size: 13.5px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+  .kofi:hover { filter: brightness(1.08); text-decoration: none; }
+  .kofi svg { width: 16px; height: 16px; flex-shrink: 0; }
+  footer .kofi { margin: 10px 0 2px; color: var(--logo-on-accent); }
   .officialbar a { color: var(--muted); text-decoration: none; text-transform: lowercase; padding: 8px 6px; }
   .officialbar a:first-child { padding-left: 0; }
   .officialbar a:hover { color: var(--accent); text-decoration: underline; }
@@ -669,6 +675,10 @@ _NAME_HEAD, _, _NAME_TAIL = SITE_NAME.rpartition(" ")
 BRAND_MARK = (f'{BRAND_OWL}<span class="brand-mark">{_NAME_HEAD} <span class="brand-wire">{_NAME_TAIL}</span></span>'
               if _NAME_HEAD else f'{BRAND_OWL}<span class="brand-mark">{SITE_NAME}</span>')
 
+KOFI_ICON = ('<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" '
+             'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/>'
+             '<path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 4.5c0 1 1 1 1 2M12 4.5c0 1 1 1 1 2"/></svg>')
+
 THEME_ICONS = (f'<svg class="icon-moon" {_ICON_ATTRS}><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>'
                f'<svg class="icon-sun" {_ICON_ATTRS}><circle cx="12" cy="12" r="4"></circle>'
                '<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2'
@@ -904,7 +914,7 @@ def render_page(articles: list[dict], fixtures: dict, now: datetime) -> str:
     <input id="search" type="search" placeholder="Search headlines" autocomplete="off" enterkeyhint="search">
   </div>
 </header>
-<nav class="officialbar" aria-label="Official club and league links">{follow}</nav>
+<div class="linksrow"><nav class="officialbar" aria-label="Official club and league links">{follow}</nav><a class="kofi" href="{esc(KOFI_URL)}" target="_blank" rel="noopener">{KOFI_ICON}Support</a></div>
 <div id="update-banner" class="update-banner" role="status" aria-live="polite">
   <span>New stories available</span>
   <button type="button" id="update-refresh">Refresh</button>
@@ -937,7 +947,8 @@ def render_page(articles: list[dict], fixtures: dict, now: datetime) -> str:
   <p>Headlines link straight to the original publishers - read the full stories there.
   Updated {built_uk:%H:%M} UK time, {built_uk.day} {built_uk:%b %Y}.</p>
   <p>Independent and unofficial - not affiliated with Sheffield Wednesday FC or the EFL.
-  Free and ad-free. If it's useful, <a href="{esc(KOFI_URL)}" target="_blank" rel="noopener noreferrer">you can support it here</a>.</p>
+  Free, with no ads and no tracking cookies. It's run by one Wednesday fan; if it's useful, you can chip in towards the running costs.</p>
+  <p><a class="kofi" href="{esc(KOFI_URL)}" target="_blank" rel="noopener">{KOFI_ICON}Support Wednesday Wire on Ko-fi</a></p>
   <p><a href="status.html">Feed status</a> · <a href="feed.xml">RSS feed</a></p>
 </footer>
 <script>{PAGE_JS}</script>
