@@ -204,7 +204,7 @@ def write_atomic(path: Path, text: str) -> None:
 
 FONTS_URL = ("https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900"
              "&family=Bricolage+Grotesque:opsz,wght@12..96,400..800"
-             "&family=IBM+Plex+Mono:wght@400;700&family=Newsreader:opsz,wght@6..72,600&display=swap")
+             "&family=Inter:wght@800&family=IBM+Plex+Mono:wght@400;700&family=Newsreader:opsz,wght@6..72,600&display=swap")
 
 # Runs in <head> before first paint, so dark-mode readers never get a
 # flash of the light theme.
@@ -214,10 +214,10 @@ THEME_BOOT_JS = ("(function(){var t=null;try{t=localStorage.getItem('theme');}ca
 
 THEME_TOKENS_LIGHT = """
     --bg: #EEF2F7; --card: #FFFFFF; --ink: #0B1F3A; --muted: #4F5F74; --line: #D8E1EC;
-    --accent: #0353A4; --on-accent: #FFFFFF; color-scheme: light;"""
+    --accent: #0353A4; --on-accent: #FFFFFF; --logo-accent: #0A66FF; color-scheme: light;"""
 THEME_TOKENS_DARK = """
     --bg: #0A0A0A; --card: #171717; --ink: #F2F0E8; --muted: #A3A08F; --line: #2C2A24;
-    --accent: #F5C518; --on-accent: #14110A; color-scheme: dark;"""
+    --accent: #F5C518; --on-accent: #14110A; --logo-accent: #FFD600; color-scheme: dark;"""
 
 BASE_CSS = """
   :root {""" + THEME_TOKENS_LIGHT + """
@@ -225,6 +225,7 @@ BASE_CSS = """
     --sans: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
     --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     --serif: "Newsreader", Georgia, "Times New Roman", serif;
+    --logo: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
     --brand: "Bricolage Grotesque", "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
   }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {""" + THEME_TOKENS_DARK + """ } }
@@ -248,8 +249,11 @@ PAGE_CSS = BASE_CSS + """
   .topbar { background: var(--card); border-bottom: 2px solid var(--ink); }
   .topbar-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 4px; padding: 6px 8px 6px 16px; }
   .brand { flex: 1; min-width: 0; font-size: inherit; font-weight: inherit; }
-  .brand a { display: flex; align-items: baseline; gap: 10px; text-decoration: none; min-width: 0; }
-  .brand-mark { font-family: var(--brand); font-weight: 800; font-size: 22px; letter-spacing: -.01em; line-height: 44px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .brand a { display: flex; align-items: center; gap: 10px; text-decoration: none; min-width: 0; }
+  .brand-owl { height: 32px; width: auto; flex-shrink: 0; color: var(--ink); }
+  .brand-owl .owl-acc { fill: var(--logo-accent); }
+  .brand-wire { color: var(--logo-accent); }
+  .brand-mark { font-family: var(--logo); font-weight: 800; font-size: 22px; letter-spacing: -.02em; line-height: 44px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .iconbtn { height: 44px; width: 44px; background: none; border: none; color: var(--ink); cursor: pointer; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
   /* theme button: moon in light mode (tap for dark), sun in dark mode (tap for light) */
   [data-theme="dark"] .icon-moon, :root:not([data-theme="dark"]) .icon-sun { display: none; }
@@ -652,6 +656,19 @@ SEARCH_ICON = ('<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stro
 
 _ICON_ATTRS = ('width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
                'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"')
+# The owl mark (same drawing as favicon.svg and brand/). Ink follows the text
+# colour; the bars use --logo-accent (blue in light mode, yellow in dark mode).
+BRAND_OWL = ('<svg class="brand-owl" viewBox="182 140 436 550" aria-hidden="true" focusable="false">'
+             '<g fill="none" stroke="currentColor" stroke-width="30" stroke-linejoin="miter" stroke-miterlimit="10">'
+             '<polyline points="240,258 240,172 398,250 556,172 556,258"/><circle cx="314" cy="324" r="60"/>'
+             '<circle cx="482" cy="324" r="60"/><path d="M206 418 L398 466 L590 418 L590 606 L398 668 L206 606 Z" stroke-linejoin="round"/>'
+             '<line x1="398" y1="466" x2="398" y2="668"/></g>'
+             '<polyline points="370,336 398,396 426,336" fill="none" stroke="currentColor" stroke-width="24"/>'
+             '<g class="owl-acc"><path d="M436 508 L556 476 L556 504 L436 536 Z"/><path d="M436 556 L556 524 L556 552 L436 584 Z"/></g></svg>')
+_NAME_HEAD, _, _NAME_TAIL = SITE_NAME.rpartition(" ")
+BRAND_MARK = (f'{BRAND_OWL}<span class="brand-mark">{_NAME_HEAD} <span class="brand-wire">{_NAME_TAIL}</span></span>'
+              if _NAME_HEAD else f'{BRAND_OWL}<span class="brand-mark">{SITE_NAME}</span>')
+
 THEME_ICONS = (f'<svg class="icon-moon" {_ICON_ATTRS}><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>'
                f'<svg class="icon-sun" {_ICON_ATTRS}><circle cx="12" cy="12" r="4"></circle>'
                '<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2'
@@ -752,7 +769,7 @@ def render_lead(articles: list[dict], now: datetime) -> str:
     subs = "".join(
         f'<div class="lead-sub lead-item" data-published="{esc(a["published"])}">'
         f'<div class="lead-meta">{render_meta(a, now, show_tag=False)}</div>'
-        f'<h3 class="hl"><a class="lead-headline" href="{esc(a["href"])}" target="_blank" rel="noopener noreferrer">{esc(a["title"])}</a></h3>'
+        f'<h3 class="hl"><a class="lead-headline" href="{esc(a["href"])}" target="_blank" rel="noopener">{esc(a["title"])}</a></h3>'
         f'</div>'
         for a in rest)
     return (
@@ -760,7 +777,7 @@ def render_lead(articles: list[dict], now: datetime) -> str:
         f'<div class="lead-item" data-published="{esc(top["published"])}">'
         f'<h2 id="lead-kicker" class="lead-kicker">Latest · '
         f'<span class="time" data-published="{esc(top["published"])}">{rel_time(top["published"], now)}</span></h2>'
-        f'<h3 class="hl"><a class="lead-headline" href="{esc(top["href"])}" target="_blank" rel="noopener noreferrer">{esc(top["title"])}</a></h3>'
+        f'<h3 class="hl"><a class="lead-headline" href="{esc(top["href"])}" target="_blank" rel="noopener">{esc(top["title"])}</a></h3>'
         + (f'<p class="lead-excerpt">{esc(summary)}</p>' if summary else "")
         + f'<div class="lead-meta">{render_meta(top, now)}</div></div>'
         + (f'<div class="lead-grid">{subs}</div>' if subs else "")
@@ -796,7 +813,7 @@ def render_cards(articles: list[dict], now: datetime) -> str:
             f'data-published="{esc(a["published"])}" data-lead="{"1" if a["url"] in lead_urls else "0"}">'
             f'<div class="card-meta">{render_meta(a, now)}</div>'
             f'<div class="card-row"><div class="card-body">'
-            f'<h3 class="hl"><a class="headline" href="{esc(a["href"])}" target="_blank" rel="noopener noreferrer">{esc(a["title"])}</a></h3>'
+            f'<h3 class="hl"><a class="headline" href="{esc(a["href"])}" target="_blank" rel="noopener">{esc(a["title"])}</a></h3>'
             + (f'<p class="excerpt">{esc(summary)}</p>' if summary else "")
             + f'</div>{thumb}</div></article>')
     return "".join(out)
@@ -815,7 +832,7 @@ def render_page(articles: list[dict], fixtures: dict, now: datetime) -> str:
     chips = "".join(
         f'<button type="button" class="chip" data-filter="{esc(f)}" aria-pressed="{"true" if f == "all" else "false"}">{esc(label)}</button>'
         for f, label in chip_defs)
-    follow = "".join(f'<a href="{esc(url)}" target="_blank" rel="noopener noreferrer">{esc(label)}</a>'
+    follow = "".join(f'<a href="{esc(url)}" target="_blank" rel="noopener">{esc(label)}</a>'
                      for label, url in OFFICIAL_LINKS)
     built_uk = now.astimezone(UK)
     goat = (f'<script data-goatcounter="https://{esc(GOATCOUNTER_CODE)}.goatcounter.com/count" '
@@ -859,6 +876,7 @@ def render_page(articles: list[dict], fixtures: dict, now: datetime) -> str:
 <meta property="og:image:alt" content="{SITE_NAME}">
 <meta property="og:locale" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#171717" media="(prefers-color-scheme: dark)">
 <link rel="alternate" type="application/rss+xml" title="{SITE_NAME}" href="{SITE_URL}/feed.xml">
@@ -877,7 +895,7 @@ def render_page(articles: list[dict], fixtures: dict, now: datetime) -> str:
 <a class="skip" href="#feed">Skip to headlines</a>
 <header class="topbar">
   <div class="topbar-inner">
-    <h1 class="brand"><a href="/"><span class="brand-mark">{SITE_NAME}</span></a></h1>
+    <h1 class="brand"><a href="/" aria-label="{SITE_NAME}">{BRAND_MARK}</a></h1>
     <button type="button" id="search-toggle" class="iconbtn" aria-label="Search headlines" aria-expanded="false" aria-controls="searchbar">{SEARCH_ICON}</button>
     <button type="button" id="theme-toggle" class="iconbtn" aria-label="Switch to dark mode" title="Switch to dark mode">{THEME_ICONS}</button>
   </div>
